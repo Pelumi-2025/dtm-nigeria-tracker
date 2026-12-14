@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T13:15:17Z",
+ "generated_at": "2026-12-14T16:07:05Z",
  "source": "https://dtm.iom.int/nigeria",
  "keywords": [
   "Nigeria flash report",
@@ -177,6 +177,29 @@
  "reports": [
   {
    "id": 1,
+   "title": "NIGERIA — MULTI-SECTORAL LOCATION ASSESSMENT: ENERGY ACCESS",
+   "date": "2026-12-14",
+   "year": 2026,
+   "component_key": "other",
+   "component": "Other / Unclassified",
+   "regions": [
+    "North East",
+    "North Central",
+    "North West"
+   ],
+   "states": [],
+   "url": "https://dtm.iom.int/reports/nigeria-multi-sectoral-location-assessment-energy-access",
+   "pdf": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20MSLA%20R7%20and%20R38%20-%20SUMMARY%20REPORT%20ON%20ENERGY%20ACCESS%20-%20Nigeria%2011_2021.pdf",
+   "summary": "This report presents a summary of the analysis of the Round 7 data collection of the Displacement Tracking Matrix (DTM) Multi-Sectoral Location Assessment (MLSA) in the North Central and North West Geopolitical Zones of Nigeria and Round 38 of the DTM MSLA in the North East Geopolitical Zone. For the first time, these assessments specifically included energy-related questions.",
+   "matched_on": "",
+   "date_basis": "no date on the site (counted on the day it was read)",
+   "period_date": null,
+   "round": null,
+   "round_zone": null,
+   "mt_main": null
+  },
+  {
+   "id": 2,
    "title": "Nigeria — Transhumance Tracking Tool — Flow Monitoring Dashboard 24 — Katsina and Zamfara States (September 2026)",
    "date": "2026-12-07",
    "year": 2026,
@@ -195,29 +218,6 @@
    "matched_on": "title:transhumance",
    "date_basis": "publication date",
    "period_date": "2026-09-01",
-   "round": null,
-   "round_zone": null,
-   "mt_main": null
-  },
-  {
-   "id": 2,
-   "title": "NIGERIA — MULTI-SECTORAL LOCATION ASSESSMENT: ENERGY ACCESS",
-   "date": "2026-11-22",
-   "year": 2026,
-   "component_key": "other",
-   "component": "Other / Unclassified",
-   "regions": [
-    "North East",
-    "North Central",
-    "North West"
-   ],
-   "states": [],
-   "url": "https://dtm.iom.int/reports/nigeria-multi-sectoral-location-assessment-energy-access",
-   "pdf": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/DTM%20MSLA%20R7%20and%20R38%20-%20SUMMARY%20REPORT%20ON%20ENERGY%20ACCESS%20-%20Nigeria%2011_2021.pdf",
-   "summary": "This report presents a summary of the analysis of the Round 7 data collection of the Displacement Tracking Matrix (DTM) Multi-Sectoral Location Assessment (MLSA) in the North Central and North West Geopolitical Zones of Nigeria and Round 38 of the DTM MSLA in the North East Geopolitical Zone. For the first time, these assessments specifically included energy-related questions.",
-   "matched_on": "",
-   "date_basis": "no date on the site (counted on the day it was read)",
-   "period_date": null,
    "round": null,
    "round_zone": null,
    "mt_main": null
