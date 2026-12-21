@@ -23,6 +23,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read        # to see when the site was last updated
 
 concurrency:
   group: harvest
@@ -46,6 +47,9 @@ jobs:
       - run: pip install requests beautifulsoup4
 
       - name: Harvest dtm.iom.int
+        id: harvest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ "${{ github.event_name }}" = "schedule" ]; then
@@ -63,21 +67,34 @@ jobs:
               python scrape.py
             fi
           }
-          # dtm.iom.int is sometimes unreachable for a few minutes: wait and try again before giving up
-          for WAIT in 120 300 0; do
-            if harvest; then exit 0; fi
-            if [ "$WAIT" -gt 0 ]; then
-              echo "Harvest did not finish. Trying again in $WAIT seconds."
-              sleep "$WAIT"
-            fi
-          done
-          echo "::error::Harvest failed 3 times. The live site keeps its last good data."
+          # Exit codes from scrape.py: 0 = done, 74 = no pages reached, 75 = the site refused this machine.
+          # Anything else is a real fault in the code and fails the run straight away.
+          CODE=0; harvest || CODE=$?
+          if [ "$CODE" -eq 74 ]; then
+            echo "dtm.iom.int could not be reached. Trying once more in 2 minutes."
+            sleep 120
+            CODE=0; harvest || CODE=$?
+          fi
+          if [ "$CODE" -eq 0 ]; then exit 0; fi
+          if [ "$CODE" -ne 74 ] && [ "$CODE" -ne 75 ]; then exit "$CODE"; fi
+
+          # The site was not available to this run. Skip it quietly: the live site keeps its data and the
+          # next run gets another machine. Fail (and send an email) only if nothing got through for 24 hours.
+          LAST=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=1" --jq '.artifacts[0].created_at // empty')
+          if [ -n "$LAST" ] && [ $(( $(date +%s) - $(date -d "$LAST" +%s) )) -lt 86400 ]; then
+            echo "::notice::dtm.iom.int was not available to this run, so it was skipped. Last successful update: $LAST."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::No successful update for 24 hours (last: ${LAST:-none found}). dtm.iom.int is not letting the tracker in."
           exit 1
 
       - name: Build site
+        if: steps.harvest.outputs.skipped != 'true'
         run: python build_site.py
 
       - name: Save new data to the repository (only when reports changed)
+        if: steps.harvest.outputs.skipped != 'true'
         run: |
           git config user.name "dtm-harvest-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -90,8 +107,11 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v6
+        if: steps.harvest.outputs.skipped != 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: steps.harvest.outputs.skipped != 'true'
         with:
           path: site
       - id: deploy
+        if: steps.harvest.outputs.skipped != 'true'
         uses: actions/deploy-pages@v5

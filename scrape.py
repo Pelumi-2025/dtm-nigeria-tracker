@@ -30,11 +30,14 @@ def main():
         export(cache.values(), Classifier())
         return
     kws = [k.strip() for k in a.keywords.split(",")] if a.keywords else None
+    crawler = Crawler()
     try:
-        Crawler().run(keywords=kws, use_sitemap=not a.no_sitemap, use_listings=not a.no_listings,
-                      refresh=a.refresh, max_reports=a.max_reports, quick=a.quick)
+        crawler.run(keywords=kws, use_sitemap=not a.no_sitemap, use_listings=not a.no_listings,
+                    refresh=a.refresh, max_reports=a.max_reports, quick=a.quick)
     except RuntimeError as e:
-        raise SystemExit(f"\nHarvest stopped: {e}")
+        print(f"\nHarvest stopped: {e}", flush=True)
+        # tells the GitHub workflow why: 75 = the site refused this machine, 74 = no pages could be reached
+        raise SystemExit(75 if getattr(crawler.robots, "disallow_all", False) else 74)
 
 
 if __name__ == "__main__":
