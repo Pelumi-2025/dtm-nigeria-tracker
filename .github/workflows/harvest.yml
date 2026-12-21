@@ -36,9 +36,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -54,13 +54,25 @@ jobs:
           # without an existing cache a quick run would miss older reports, so do a full crawl first
           if [ ! -f data/cache.json ]; then MODE=full; fi
           echo "Mode: $MODE"
-          if [ "$MODE" = "quick" ]; then
-            python scrape.py --quick
-          elif [ -n "${{ github.event.inputs.keywords }}" ]; then
-            python scrape.py --keywords "${{ github.event.inputs.keywords }}"
-          else
-            python scrape.py
-          fi
+          harvest() {
+            if [ "$MODE" = "quick" ]; then
+              python scrape.py --quick
+            elif [ -n "${{ github.event.inputs.keywords }}" ]; then
+              python scrape.py --keywords "${{ github.event.inputs.keywords }}"
+            else
+              python scrape.py
+            fi
+          }
+          # dtm.iom.int is sometimes unreachable for a few minutes: wait and try again before giving up
+          for WAIT in 120 300 0; do
+            if harvest; then exit 0; fi
+            if [ "$WAIT" -gt 0 ]; then
+              echo "Harvest did not finish. Trying again in $WAIT seconds."
+              sleep "$WAIT"
+            fi
+          done
+          echo "::error::Harvest failed 3 times. The live site keeps its last good data."
+          exit 1
 
       - name: Build site
         run: python build_site.py
@@ -77,9 +89,9 @@ jobs:
             git pull --rebase --autostash && git push
           fi
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
